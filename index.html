@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Work Reminder</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="time"],
+        .form-group input[type="date"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input[type="text"]:focus,
+        .form-group input[type="time"]:focus,
+        .form-group input[type="date"]:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap; /* Prevent text wrapping on buttons */
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            box-shadow: 0 6px 8px rgba(79, 70, 229, 0.3);
+        }
+        .btn-complete {
+            background-color: #10b981;
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+        .btn-complete:hover {
+            background-color: #059669;
+            box-shadow: 0 6px 8px rgba(16, 185, 129, 0.3);
+        }
+        .btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
+        }
+        .btn-delete:hover {
+            background-color: #dc2626;
+            box-shadow: 0 6px 8px rgba(239, 68, 68, 0.3);
+        }
+        .btn-ai {
+            background-color: #6366f1; /* Indigo shade for AI feature */
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2);
+        }
+        .btn-ai:hover {
+            background-color: #4f46e5;
+            box-shadow: 0 6px 8px rgba(99, 102, 241, 0.3);
+        }
+        .btn-edit {
+            background-color: #f59e0b; /* Amber shade for Edit feature */
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.2);
+        }
+        .btn-edit:hover {
+            background-color: #d97706;
+            box-shadow: 0 6px 8px rgba(245, 158, 11, 0.3);
+        }
+        .btn-save {
+            background-color: #22c55e; /* Green for Save */
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);
+        }
+        .btn-save:hover {
+            background-color: #16a34a;
+            box-shadow: 0 6px 8px rgba(34, 197, 94, 0.3);
+        }
+        .btn-cancel {
+            background-color: #6b7280; /* Gray for Cancel */
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(107, 114, 128, 0.2);
+        }
+        .btn-cancel:hover {
+            background-color: #4b5563;
+            box-shadow: 0 6px 8px rgba(107, 114, 128, 0.3);
+        }
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f9fafb;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease-in-out;
+        }
+        .reminder-item:hover {
+            transform: translateY(-2px);
+        }
+        .reminder-item.completed {
+            background-color: #d1fae5;
+            border-color: #34d399;
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+        .reminder-content {
+            flex-grow: 1;
+        }
+        .reminder-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-left: 1rem;
+        }
+        .user-id-display {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            text-align: center;
+            word-break: break-all;
+            margin-top: 1.5rem;
+        }
+        .status-message {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .status-message.show {
+            opacity: 1;
+        }
+        .status-message.success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .status-message.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        /* Styles for the custom modal (for delete confirmation) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-content h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .modal-content p {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 1.5rem;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        /* Loading spinner for AI button */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ffffff;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .editing-mode input[type="text"],
+        .editing-mode input[type="time"],
+        .editing-mode input[type="date"] {
+            padding: 0.5rem;
+            margin-right: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 0.25rem;
+            flex-grow: 1;
+        }
+        .editing-mode .reminder-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-4">Daily Work Reminders</h1>
+
+        <!-- Notification Permission Button -->
+        <button id="requestNotificationPermissionBtn" class="btn bg-blue-500 text-white hover:bg-blue-600 mb-4 mx-auto block">
+            Enable Notifications
+        </button>
+
+        <!-- Form to add new reminders -->
+        <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Add New Reminder</h2>
+            <div class="form-group mb-4">
+                <label for="reminderText">Reminder Description:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="reminderText" placeholder="e.g., Attend daily stand-up meeting" class="flex-grow">
+                    <button id="enhanceReminderBtn" class="btn btn-ai">
+                        <span id="aiButtonText">✨ Enhance</span>
+                        <div id="aiSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </div>
+            <div class="form-group mb-4">
+                <label for="reminderDate">Date:</label>
+                <input type="date" id="reminderDate" class="w-full">
+            </div>
+            <div class="form-group mb-6">
+                <label for="reminderTime">Time:</label>
+                <input type="time" id="reminderTime" class="w-full">
+            </div>
+            <button id="addReminderBtn" class="btn btn-primary w-full">
+                Add Reminder
+            </button>
+            <div id="statusMessage" class="status-message"></div>
+        </div>
+
+        <!-- List of reminders -->
+        <div>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Your Reminders</h2>
+            <div id="remindersList" class="flex flex-col gap-3">
+                <!-- Reminders will be dynamically added here -->
+                <p id="noRemindersMessage" class="text-gray-500 text-center hidden">No reminders added yet. Add one above!</p>
+            </div>
+        </div>
+
+        <!-- Display User ID -->
+        <div class="user-id-display">
+            Your User ID: <span id="userIdDisplay">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Import necessary Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- IMPORTANT: Firebase Configuration for Local Development ---
+        // REPLACE THE PLACEHOLDER VALUES BELOW WITH YOUR ACTUAL FIREBASE PROJECT CONFIG!
+        // You'll get this from your Firebase project settings (see steps below).
+        const firebaseConfig = {
+             apiKey: "YOUR_API_KEY",
+             authDomain: "YOUR_AUTH_DOMAIN",
+             projectId: "YOUR_PROJECT_ID",
+             storageBucket: "YOUR_STORAGE_BUCKET",
+             messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+             appId: "YOUR_APP_ID"
+        };
+        const appId = firebaseConfig.appId; // Use the appId from your config
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentUserId = null; // To store the current user's ID
+        let authReady = false; // Flag to indicate if auth state is ready
+
+        const reminderText = document.getElementById('reminderText');
+        const reminderDate = document.getElementById('reminderDate');
+        const reminderTime = document.getElementById('reminderTime');
+        const addReminderBtn = document.getElementById('addReminderBtn');
+        const remindersList = document.getElementById('remindersList');
+        const noRemindersMessage = document.getElementById('noRemindersMessage');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const statusMessageDiv = document.getElementById('statusMessage');
+        const requestNotificationPermissionBtn = document.getElementById('requestNotificationPermissionBtn');
+        const enhanceReminderBtn = document.getElementById('enhanceReminderBtn');
+        const aiButtonText = document.getElementById('aiButtonText');
+        const aiSpinner = document.getElementById('aiSpinner');
+
+        // Function to show a temporary status message
+        function showStatusMessage(message, type) {
+            statusMessageDiv.textContent = message;
+            statusMessageDiv.className = `status-message show ${type}`;
+            setTimeout(() => {
+                statusMessageDiv.className = 'status-message';
+            }, 3000);
+        }
+
+        // --- Firebase Authentication and Initialization ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserId = user.uid;
+                userIdDisplay.textContent = currentUserId;
+                console.log("Authenticated as:", currentUserId);
+                authReady = true;
+                // Once authenticated, start listening for reminders
+                setupRealtimeRemindersListener();
+            } else {
+                console.log("No user authenticated, signing in anonymously...");
+                try {
+                    // Try to sign in with custom token if available (not applicable for local dev usually)
+                    // We'll sign in anonymously instead for local development
+                    await signInAnonymously(auth);
+                } catch (error) {
+                    console.error("Error signing in:", error);
+                    showStatusMessage("Error authenticating. Please try again.", "error");
+                    // Fallback to a random ID if authentication completely fails
+                    currentUserId = crypto.randomUUID();
+                    userIdDisplay.textContent = currentUserId + " (Anonymous - Data might not persist across sessions if browser data is cleared)";
+                    authReady = true; // Still set to true to attempt to function
+                    // Attempt to listen for reminders even if anonymous
+                    setupRealtimeRemindersListener();
+                }
+            }
+        });
+
+        // --- Notification Permission Handling ---
+        requestNotificationPermissionBtn.addEventListener('click', async () => {
+            if (!("Notification" in window)) {
+                showStatusMessage("This browser does not support desktop notifications.", "error");
+                return;
+            }
+
+            if (Notification.permission === "granted") {
+                showStatusMessage("Notification permission already granted!", "success");
+                requestNotificationPermissionBtn.disabled = true; // Disable button if already granted
+                return;
+            }
+
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission === "granted") {
+                    showStatusMessage("Notification permission granted!", "success");
+                    requestNotificationPermissionBtn.disabled = true; // Disable button if granted
+                } else {
+                    showStatusMessage("Notification permission denied. Cannot show system notifications.", "error");
+                }
+            } catch (error) {
+                console.error("Error requesting notification permission:", error);
+                showStatusMessage("Error requesting notification permission.", "error");
+            }
+        });
+
+        // Initial check for notification permission status on load
+        function checkNotificationPermission() {
+            if ("Notification" in window) {
+                if (Notification.permission === "granted") {
+                    requestNotificationPermissionBtn.disabled = true;
+                    requestNotificationPermissionBtn.textContent = "Notifications Enabled";
+                } else if (Notification.permission === "denied") {
+                    requestNotificationPermissionBtn.disabled = true;
+                    requestNotificationPermissionBtn.textContent = "Notifications Blocked (Change in Browser Settings)";
+                    requestNotificationPermissionBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                    requestNotificationPermissionBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                }
+            } else {
+                requestNotificationPermissionBtn.textContent = "Notifications Not Supported";
+                requestNotificationPermissionBtn.disabled = true;
+                requestNotificationPermissionBtn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                requestNotificationPermissionBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+            }
+        }
+
+
+        // --- Reminder Functions ---
+
+        // Function to add a new reminder to Firestore
+        addReminderBtn.addEventListener('click', async () => {
+            const text = reminderText.value.trim();
+            const time = reminderTime.value;
+            const date = reminderDate.value; // Get the date value
+
+            if (!text || !time || !date) { // Validate date as well
+                showStatusMessage("Please enter reminder text, date, and time.", "error");
+                return;
+            }
+
+            if (!authReady || !currentUserId) {
+                showStatusMessage("Authentication not ready. Please wait.", "error");
+                return;
+            }
+
+            try {
+                // Add a new document to the 'reminders' subcollection for the current user
+                await addDoc(collection(db, `artifacts/${appId}/users/${currentUserId}/reminders`), {
+                    text: text,
+                    time: time,
+                    date: date, // Store the date
+                    completed: false,
+                    createdAt: serverTimestamp() // Add a timestamp for ordering
+                });
+                reminderText.value = '';
+                reminderTime.value = '';
+                reminderDate.value = ''; // Clear the date input
+                showStatusMessage("Reminder added successfully!", "success");
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                showStatusMessage("Failed to add reminder. Please try again.", "error");
+            }
+        });
+
+        // Function to render a single reminder item in the UI
+        function renderReminder(doc) {
+            const reminder = doc.data();
+            const id = doc.id;
+
+            // Remove existing item if it's already rendered (for updates)
+            const existingItem = document.querySelector(`[data-id="${id}"]`);
+            if (existingItem) {
+                existingItem.remove();
+            }
+
+            const reminderItem = document.createElement('div');
+            reminderItem.className = `reminder-item ${reminder.completed ? 'completed' : ''}`;
+            reminderItem.dataset.id = id;
+
+            // Display view mode
+            reminderItem.innerHTML = `
+                <div class="reminder-content">
+                    <p class="text-lg font-medium text-gray-800 reminder-display-text">${reminder.text}</p>
+                    <p class="text-sm text-gray-600 reminder-display-time">Time: ${reminder.time} | Date: ${reminder.date}</p>
+                </div>
+                <div class="reminder-actions">
+                    <button class="btn btn-edit text-sm" data-action="edit">
+                        Edit
+                    </button>
+                    <button class="btn btn-complete text-sm ${reminder.completed ? 'hidden' : ''}" data-action="complete">
+                        Done
+                    </button>
+                    <button class="btn btn-delete text-sm" data-action="delete">
+                        Delete
+                    </button>
+                </div>
+            `;
+
+            remindersList.prepend(reminderItem); // Add new reminders at the top
+
+            // Add event listeners for the action buttons
+            reminderItem.querySelector('[data-action="complete"]')?.addEventListener('click', async () => {
+                await updateReminderStatus(id, true);
+            });
+            reminderItem.querySelector('[data-action="delete"]').addEventListener('click', async () => {
+                await deleteReminder(id);
+            });
+            reminderItem.querySelector('[data-action="edit"]').addEventListener('click', () => {
+                enterEditMode(reminderItem, reminder);
+            });
+        }
+
+        // Function to enter edit mode for a reminder
+        function enterEditMode(reminderItem, reminderData) {
+            reminderItem.classList.add('editing-mode'); // Add class for editing specific styling
+
+            reminderItem.innerHTML = `
+                <div class="reminder-content">
+                    <input type="text" class="edit-text-input" value="${reminderData.text}">
+                    <input type="date" class="edit-date-input" value="${reminderData.date}">
+                    <input type="time" class="edit-time-input" value="${reminderData.time}">
+                </div>
+                <div class="reminder-actions">
+                    <button class="btn btn-save text-sm" data-action="save-edit">
+                        Save
+                    </button>
+                    <button class="btn btn-cancel text-sm" data-action="cancel-edit">
+                        Cancel
+                    </button>
+                </div>
+            `;
+
+            // Add event listeners for save and cancel
+            reminderItem.querySelector('[data-action="save-edit"]').addEventListener('click', async () => {
+                const newText = reminderItem.querySelector('.edit-text-input').value.trim();
+                const newDate = reminderItem.querySelector('.edit-date-input').value;
+                const newTime = reminderItem.querySelector('.edit-time-input').value;
+
+                if (!newText || !newDate || !newTime) {
+                    showStatusMessage("Please fill all fields for the reminder.", "error");
+                    return;
+                }
+                await updateReminderInFirestore(reminderItem.dataset.id, newText, newDate, newTime);
+                // Exit edit mode (onSnapshot will re-render)
+            });
+
+            reminderItem.querySelector('[data-action="cancel-edit"]').addEventListener('click', () => {
+                // Re-render the original view (onSnapshot will do this automatically after any change)
+                renderReminder({ id: reminderItem.dataset.id, data: () => reminderData });
+            });
+        }
+
+        // Function to update reminder in Firestore after editing
+        async function updateReminderInFirestore(id, text, date, time) {
+            if (!currentUserId) return;
+            try {
+                await updateDoc(doc(db, `artifacts/${appId}/users/${currentUserId}/reminders`, id), {
+                    text: text,
+                    date: date,
+                    time: time
+                });
+                showStatusMessage("Reminder updated successfully!", "success");
+            } catch (e) {
+                console.error("Error updating document: ", e);
+                showStatusMessage("Failed to update reminder.", "error");
+            }
+        }
+
+
+        // Function to update a reminder's completion status in Firestore
+        async function updateReminderStatus(id, completed) {
+            if (!currentUserId) return;
+            try {
+                await updateDoc(doc(db, `artifacts/${appId}/users/${currentUserId}/reminders`, id), {
+                    completed: completed
+                });
+                showStatusMessage("Reminder updated!", "success");
+            } catch (e) {
+                console.error("Error updating document: ", e);
+                showStatusMessage("Failed to update reminder.", "error");
+            }
+        }
+
+        // Function to delete a reminder from Firestore (using custom modal)
+        async function deleteReminder(id) {
+            if (!currentUserId) return;
+
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'modal-overlay';
+            confirmModal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Confirm Deletion</h3>
+                    <p>Are you sure you want to delete this reminder?</p>
+                    <div class="modal-actions">
+                        <button id="cancelDelete" class="btn bg-gray-200 text-gray-700 hover:bg-gray-300">Cancel</button>
+                        <button id="confirmDelete" class="btn btn-delete">Delete</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+
+            document.getElementById('cancelDelete').addEventListener('click', () => {
+                confirmModal.remove();
+            });
+            document.getElementById('confirmDelete').addEventListener('click', async () => {
+                try {
+                    await deleteDoc(doc(db, `artifacts/${appId}/users/${currentUserId}/reminders`, id));
+                    showStatusMessage("Reminder deleted!", "success");
+                } catch (e) {
+                    console.error("Error deleting document: ", e);
+                    showStatusMessage("Failed to delete reminder.", "error");
+                } finally {
+                    confirmModal.remove();
+                }
+            });
+        }
+
+        // --- Real-time Listener for Reminders ---
+        function setupRealtimeRemindersListener() {
+            if (!currentUserId) {
+                console.log("User ID not available yet for listener setup.");
+                return;
+            }
+
+            // Create a query to get reminders for the current user, ordered by creation time
+            const q = query(collection(db, `artifacts/${appId}/users/${currentUserId}/reminders`));
+
+            onSnapshot(q, (snapshot) => {
+                remindersList.innerHTML = ''; // Clear current list to re-render
+                const hasReminders = snapshot.docs.length > 0;
+                noRemindersMessage.classList.toggle('hidden', hasReminders);
+
+                // Sort by date and then time for displaying
+                const sortedReminders = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }))
+                    .sort((a, b) => {
+                        const dateA = new Date(`${a.data.date}T${a.data.time}`);
+                        const dateB = new Date(`${b.data.date}T${b.data.time}`);
+                        return dateA - dateB;
+                    });
+
+                sortedReminders.forEach(item => {
+                    renderReminder({ id: item.id, data: () => item.data });
+                });
+            }, (error) => {
+                console.error("Error fetching real-time updates: ", error);
+                showStatusMessage("Error loading reminders.", "error");
+            });
+        }
+
+        // --- Reminder Alarm Logic ---
+        let reminderInterval; // To store the interval ID for checking reminders
+
+        function startReminderChecker() {
+            // Clear any existing interval to prevent duplicates
+            if (reminderInterval) {
+                clearInterval(reminderInterval);
+            }
+
+            reminderInterval = setInterval(() => {
+                const now = new Date();
+                const currentDate = now.toISOString().slice(0, 10); // "YYYY-MM-DD"
+                const currentTime = now.toTimeString().slice(0, 5); // "HH:MM"
+
+                const reminderItems = document.querySelectorAll('.reminder-item:not(.completed)'); // Only check active reminders
+
+                reminderItems.forEach(item => {
+                    const reminderId = item.dataset.id;
+                    const reminderDisplayText = item.querySelector('.reminder-display-text')?.textContent;
+                    const reminderDisplayTimeDate = item.querySelector('.reminder-display-time')?.textContent;
+
+                    // Parse time and date from displayed text
+                    const match = reminderDisplayTimeDate.match(/Time: (\d{2}:\d{2}) \| Date: (\d{4}-\d{2}-\d{2})/);
+                    if (match) {
+                        const storedTime = match[1];
+                        const storedDate = match[2];
+
+                        if (storedDate === currentDate && storedTime === currentTime) {
+                            // Mark as complete and trigger notifications
+                            updateReminderStatus(reminderId, true);
+                            playAlarmSound();
+                            showSystemNotification(reminderDisplayText);
+                        }
+                    }
+                });
+            }, 1000 * 5); // Check every 5 seconds for better responsiveness
+        }
+
+        function playAlarmSound() {
+            // Using Web Audio API for a simple beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.0);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 1.0);
+        }
+
+        // Function to show a system-level notification
+        function showSystemNotification(message) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("Daily Reminder!", {
+                    body: message,
+                    icon: "https://placehold.co/128x128/0000FF/FFFFFF?text=R" // A simple icon for the notification
+                });
+            }
+        }
+
+        // --- Gemini API Integration for Reminder Enhancement ---
+        enhanceReminderBtn.addEventListener('click', async () => {
+            const currentText = reminderText.value.trim();
+            if (!currentText) {
+                showStatusMessage("Please enter some text to enhance.", "error");
+                return;
+            }
+
+            // Show loading spinner
+            aiButtonText.classList.add('hidden');
+            aiSpinner.classList.remove('hidden');
+            enhanceReminderBtn.disabled = true;
+
+            try {
+                let chatHistory = [];
+                const prompt = `Expand on this work reminder, making it more detailed and actionable, but keep it very concise, under 150 characters, and respond only with the enhanced text: "${currentText}"`;
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+                const payload = { contents: chatHistory };
+                const apiKey = ""; // Canvas will automatically provide this at runtime, leave empty for local testing.
+                // NOTE: For local testing of the Gemini API, you might need to manually insert your own API key here if the environment doesn't provide one.
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                let response;
+                let retries = 0;
+                const maxRetries = 3;
+                const baseDelay = 1000; // 1 second
+
+                // Exponential backoff for API calls
+                while (retries < maxRetries) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) {
+                            break; // Success! Exit loop
+                        } else {
+                            console.warn(`API call failed with status ${response.status}. Retrying...`);
+                            retries++;
+                            await new Promise(resolve => setTimeout(resolve, baseDelay * Math.pow(2, retries - 1)));
+                        }
+                    } catch (fetchError) {
+                        console.error("Fetch error during Gemini API call:", fetchError);
+                        retries++;
+                        await new Promise(resolve => setTimeout(resolve, baseDelay * Math.pow(2, retries - 1)));
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    showStatusMessage("Failed to enhance reminder: API error.", "error");
+                    return;
+                }
+
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const enhancedText = result.candidates[0].content.parts[0].text;
+                    reminderText.value = enhancedText.trim(); // Update the input field
+                    showStatusMessage("Reminder text enhanced!", "success");
+                } else {
+                    console.warn("Gemini API response structure unexpected:", result);
+                    showStatusMessage("Failed to enhance reminder: No valid response.", "error");
+                }
+            } catch (error) {
+                console.error("Error enhancing reminder with Gemini API:", error);
+                showStatusMessage("An error occurred while enhancing the reminder.", "error");
+            } finally {
+                // Hide loading spinner
+                aiButtonText.classList.remove('hidden');
+                aiSpinner.classList.add('hidden');
+                enhanceReminderBtn.disabled = false;
+            }
+        });
+
+
+        // Start checking for reminders and check notification permission when the window loads
+        window.onload = function() {
+            // Set today's date as default for the date input
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            reminderDate.value = `${year}-${month}-${day}`;
+
+            startReminderChecker();
+            checkNotificationPermission();
+        };
+
+    </script>
+</body>
+</html>
